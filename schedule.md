@@ -352,12 +352,13 @@ GET https://neuroinfoapi.dev/api/v2/schedule/weeks
 
 #### Schedule Entry Properties
 
-| Property  | Type   | Description                                                      | Always included |
-| --------- | ------ | ---------------------------------------------------------------- | --------------- |
-| `day`     | number | Day of the week (0-6, Sunday-Saturday)                           | Yes             |
-| `time`    | number | Unix timestamp in milliseconds                                   | Yes             |
-| `message` | string | Schedule message/description                                     | Yes             |
-| `type`    | string | Schedule type: "normal", "offline", "canceled", "TBD", "unknown" | Yes             |
+| Property   | Type     | Description                                                      | Always included |
+| ---------- | -------- | ---------------------------------------------------------------- | --------------- |
+| `day`      | number   | Day of the week (0-6, Sunday-Saturday)                           | Yes             |
+| `time`     | number   | Unix timestamp in milliseconds                                   | Yes             |
+| `message`  | string   | Schedule message/description                                     | Yes             |
+| `type`     | string   | Schedule type: "normal", "offline", "canceled", "TBD", "unknown" | Yes             |
+| `segments` | string[] | Stream segments, see [Stream Segments](#stream-segments)         | Yes             |
 
 #### Response Properties
 
@@ -383,6 +384,20 @@ GET https://neuroinfoapi.dev/api/v2/schedule/weeks
 
 > [!TIP]
 > To always display the current image, use the public [Schedule Image](#schedule-image) redirect endpoint. It resolves the latest `imageUrl` for that week on every request.
+
+#### Stream Segments
+
+Since week 43 2026 the schedule image lists the segments of each regular stream, e.g. `MINIGAMES · SKYRIM · ART REVIEW`. They are added to the matching entries as `segments`:
+
+```json
+{
+  "day": 2,
+  "time": 1794942000000,
+  "message": "Neuro Stream",
+  "type": "normal",
+  "segments": ["MINIGAMES", "SKYRIM", "ART REVIEW", "3D"]
+}
+```
 
 ## Error Responses
 

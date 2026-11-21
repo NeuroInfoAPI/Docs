@@ -3,6 +3,13 @@
 It's definitely time to write a changelog for "important" changes to the docs. <br>
 *<small>Date format: [DD.MM.YYYY]</small>*
 
+## [21.11.2026]
+
+### Added
+
+- Added `segments` to schedule entries of all schedule endpoints and the `scheduleUpdate` event, e.g. `["MINIGAMES", "SKYRIM", "ART REVIEW"]` ([schedule.md](schedule.md#stream-segments)).
+- Added `segments` to `ScheduleEntry` in the TS/JS client.
+
 ## [18.11.2026]
 
 ### Added

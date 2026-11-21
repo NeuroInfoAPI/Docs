@@ -150,6 +150,17 @@ if (data && !Utils.isScheduleFinal(data.status)) {
 }
 ```
 
+### Stream Segments
+
+Since week 43 2026 schedule entries of regular streams list their `segments` (e.g. `MINIGAMES · SKYRIM · ART REVIEW`).
+
+```typescript
+const { data } = await client.getSchedule(47, 2026);
+for (const entry of data?.schedule ?? []) {
+  if (entry.segments.length) console.log(entry.message, entry.segments.join(" · "));
+}
+```
+
 ### Schedule Search Pagination
 
 Use `getScheduleSearch` to search schedule entries and continue with `nextCursor`.
