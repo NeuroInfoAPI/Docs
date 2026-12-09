@@ -48,8 +48,17 @@ The response always contains the channel and its current settings. Stream-specif
 | `channel`                                        |  ✅  |   ✅    | Main channel identity (see [Channel Object](#channel-object)), or `null`                    |
 | `title`, `game`, `language`, `tags`, `isMature`  |  ✅  |   ✅    | Current channel settings, also updated while offline; `null` until fetched for the first time |
 | `id`, `viewerCount`, `startedAt`, `thumbnailUrl` |  ✅  |   ❌    | Live stream data; omitted while offline                                                     |
+| `currentScheduleEntry`                           |  ✅  |   ❌    | Schedule entry of the current stream, or `null`; omitted while offline                      |
+| `nextScheduleEntry`                              |  ✅  |   ✅    | Next upcoming schedule entry, or `null`                                                     |
 
 `isMature` is `true` if any content classification labels are set, the same as in channel updates.
+
+##### Schedule Entries
+
+`currentScheduleEntry` and `nextScheduleEntry` are schedule entries with the same shape as in `schedule` of the schedule endpoints (see [Schedule Entry Properties](schedule.md#schedule-entry-properties)). Only entries with `type` `normal` or `TBD` are used.
+
+- `currentScheduleEntry` is the entry whose `time` is closest to `startedAt`, at most 3 hours away. It is `null` if no entry matches (e.g. an unscheduled stream). It is only included while live, so check `isLive` before accessing it.
+- `nextScheduleEntry` is the first entry whose `time` is in the future, from the current or the next calendar week. While live, it is never the same entry as `currentScheduleEntry`, even if the stream started before its scheduled time. It is `null` if there is no upcoming entry, e.g. if no schedule is available, the known schedule has no upcoming entry left, or the schedule is outdated.
 
 ##### Channel Object
 
@@ -95,7 +104,21 @@ GET https://neuroinfoapi.dev/api/v2/twitch/stream
     "isMature": false,
     "viewerCount": 5799,
     "startedAt": 1273638393734,
-    "thumbnailUrl": "https://static-cdn.jtvnw.net/previews-ttv/live_user_vedal987-{width}x{height}.jpg"
+    "thumbnailUrl": "https://static-cdn.jtvnw.net/previews-ttv/live_user_vedal987-{width}x{height}.jpg",
+    "currentScheduleEntry": {
+      "day": 3,
+      "time": 1273638000000,
+      "message": "Neuro Stream",
+      "type": "normal",
+      "segments": ["MINIGAMES", "ART REVIEW"]
+    },
+    "nextScheduleEntry": {
+      "day": 4,
+      "time": 1273724400000,
+      "message": "Evil Stream",
+      "type": "normal",
+      "segments": []
+    }
   }
 }
 ```
@@ -116,7 +139,14 @@ GET https://neuroinfoapi.dev/api/v2/twitch/stream
     "game": { "id": "509658", "name": "Just Chatting" },
     "language": "en",
     "tags": ["English", "Vtuber"],
-    "isMature": false
+    "isMature": false,
+    "nextScheduleEntry": {
+      "day": 4,
+      "time": 1273724400000,
+      "message": "Evil Stream",
+      "type": "normal",
+      "segments": []
+    }
   }
 }
 ```

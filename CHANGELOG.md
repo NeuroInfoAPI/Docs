@@ -3,6 +3,18 @@
 It's definitely time to write a changelog for "important" changes to the docs. <br>
 *<small>Date format: [DD.MM.YYYY]</small>*
 
+## [08.12.2026]
+
+### Added
+
+- Added `nextScheduleEntry` (always) and `currentScheduleEntry` (only while live) to `GET /twitch/stream`. Both are schedule entries like in the schedule endpoints, or `null` ([twitch.md](twitch.md#schedule-entries)).
+- Added `currentScheduleEntry` and `nextScheduleEntry` to the `streamOnline` event, `nextScheduleEntry` and the offline channel settings (`title`, `game`, `language`, `tags`, `isMature`) to the `streamOffline` event, and `isLive`, `nextScheduleEntry` and `currentScheduleEntry` (only while live) to the `streamUpdate` event ([websocket.md](websocket.md#twitch-stream-events)).
+- Added `currentScheduleEntry` and `nextScheduleEntry` to the stream types of the TS/JS client and the Python client.
+
+### Changed
+
+- `streamUpdate` is now also sent when `currentScheduleEntry` or `nextScheduleEntry` change, e.g. when the schedule is published or edited, or when the time of the next entry has passed.
+
 ## [21.11.2026]
 
 ### Added

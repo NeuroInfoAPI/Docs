@@ -335,7 +335,7 @@ Sends the full current catalog when products change, including additions and rem
 
 ##### Twitch Stream Events
 
-`streamOnline`, `streamUpdate` and `streamOffline` describe the main channel and contain the same data as [`GET /api/v2/twitch/stream`](twitch.md#current-stream-status), including `channel`:
+`streamOnline`, `streamUpdate` and `streamOffline` describe the main channel. `streamOnline` and `streamOffline` contain the same data as [`GET /api/v2/twitch/stream`](twitch.md#current-stream-status), including `channel` and the [schedule entries](twitch.md#schedule-entries) (`currentScheduleEntry` only while live, `nextScheduleEntry` always):
 
 ```json
 {
@@ -350,13 +350,30 @@ Sends the full current catalog when products change, including additions and rem
         "name": "vedal987",
         "displayName": "Vedal987",
         "profileImageUrl": "https://static-cdn.jtvnw.net/jtv_user_pictures/example-profile_image-300x300.png"
+      },
+      "title": "Next stream title",
+      "game": {
+        "id": "509658",
+        "name": "Just Chatting"
+      },
+      "language": "en",
+      "tags": ["English", "Vtuber"],
+      "isMature": false,
+      "nextScheduleEntry": {
+        "day": 3,
+        "time": 1795024800000,
+        "message": "Neuro Stream",
+        "type": "normal",
+        "segments": []
       }
     }
   }
 }
 ```
 
-`secretneuroaccountOnline` has the same payload as `streamOnline`, but `channel` describes the secret account.
+`streamUpdate` contains `channel`, `title`, `game`, `language`, `isMature`, `isLive` and `nextScheduleEntry`, plus `currentScheduleEntry` while live. It is sent when the stream metadata changes, and also when `currentScheduleEntry` or `nextScheduleEntry` change without a change on Twitch: the schedule was published or edited, or the time of `nextScheduleEntry` has passed and the following entry becomes `nextScheduleEntry`. It is throttled to at most one broadcast every 2 seconds.
+
+`secretneuroaccountOnline` has the same payload as `streamOnline`, except for the schedule entry fields, and `channel` describes the secret account.
 
 | Field                     | Type             | Description                     |
 | ------------------------- | ---------------- | ------------------------------- |
@@ -452,7 +469,7 @@ Use `streamStart`/`fetch` if you care about the actual stream start, or only `sc
 }
 ```
 
-`scheduleLinkedStreamUpdate` has the same `channel`, `linkType` and `scheduleEntry`, and `stream` has the same shape as `streamUpdate`. It is throttled to at most one broadcast every 2 seconds per channel.
+`scheduleLinkedStreamUpdate` has the same `channel`, `linkType` and `scheduleEntry`, and `stream` has the same `title`, `game`, `language` and `isMature` fields as `streamUpdate`. It is throttled to at most one broadcast every 2 seconds per channel.
 
 ```json
 {
@@ -560,9 +577,9 @@ After the last online event of an entry, exactly one offline event follows (onli
 | `subathonUpdate`           | Subathon state changed                                           |
 | `subathonGoalUpdate`       | Subathon goal status changed                                     |
 | `streamOnline`             | Stream started                                                   |
-| `streamUpdate`             | Stream metadata changed (throttled)                              |
+| `streamUpdate`             | Stream metadata or schedule entries changed (throttled)          |
 | `streamOffline`            | Stream ended                                                     |
-| `secretneuroaccountOnline` | secretneuroaccount went live (same payload as `streamOnline`)    |
+| `secretneuroaccountOnline` | secretneuroaccount went live (payload like `streamOnline`)       |
 | `scheduleLinkedStreamOnline`  | A channel linked in the schedule started or its time came (see `trigger`) |
 | `scheduleLinkedStreamUpdate`  | Metadata of a schedule-linked stream changed (throttled)      |
 | `scheduleLinkedStreamOffline` | A schedule-linked stream ended (see `reason`)                 |
