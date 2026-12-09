@@ -267,7 +267,7 @@ await wsClient.connect();
 | -------------------------- | ---------------------------------------------------------------- |
 | `streamOnline`             | Stream went live                                                 |
 | `streamOffline`            | Stream went offline                                              |
-| `streamUpdate`             | Stream metadata changed                                          |
+| `streamUpdate`             | Stream metadata or schedule entries changed                      |
 | `secretneuroaccountOnline` | Special alert: secretneuroaccount is live                        |
 | `scheduleLinkedStreamOnline`  | A channel linked in the schedule went live or its time came  |
 | `scheduleLinkedStreamUpdate`  | Metadata of a schedule-linked stream changed                 |
@@ -282,7 +282,7 @@ await wsClient.connect();
 | `subathonUpdate`           | Subathon state changed                                           |
 | `subathonGoalUpdate`       | Subathon goal changed                                            |
 
-`secretneuroaccountOnline` sends the same payload shape as `streamOnline`, but it is emitted specifically when the Twitch account `secretneuroaccount` goes live.
+`secretneuroaccountOnline` sends the same payload shape as `streamOnline` without the schedule entry fields (`currentScheduleEntry`, `nextScheduleEntry`), and is emitted specifically when the Twitch account `secretneuroaccount` goes live.
 
 The `scheduleLinkedStream*` events cover Twitch channels linked in schedule entries, e.g. `(on secretneuroaccount) Evil Stream` (`linkType: "on"`) or collab partners (`linkType: "collab"`). Their payloads contain `channel`, `linkType`, `scheduleEntry` and `stream`; see the [WebSocket docs](../../websocket.md#schedule-linked-stream-events). `client.getScheduleLinkedStreams()` returns the channels watched right now.
 

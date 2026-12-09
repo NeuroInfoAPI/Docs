@@ -436,8 +436,8 @@ export interface StreamMetadata {
     language: string;
     isMature: boolean;
 }
-/** Event data for streamOnline event. */
-export interface WsStreamOnlineData extends StreamMetadata {
+/** Base stream online payload shared by streamOnline, secretneuroaccountOnline and schedule-linked streams. */
+export interface WsStreamOnlineDataBase extends StreamMetadata {
     isLive: true;
     id: string;
     tags: string[];
@@ -445,9 +445,27 @@ export interface WsStreamOnlineData extends StreamMetadata {
     startedAt: number;
     thumbnailUrl: string;
 }
-/** Event data for streamOffline event. */
-export interface WsStreamOfflineData {
+/**
+ * Event data for `streamOnline` of the main channel.
+ * For `secretneuroaccountOnline` and schedule-linked streams, use {@link WsStreamOnlineDataBase}.
+ */
+export interface WsStreamOnlineData extends WsStreamOnlineDataBase {
+    /** Schedule entry the running stream belongs to; `null` for unscheduled streams. */
+    currentScheduleEntry: ScheduleEntry | null;
+    /** First upcoming `normal` or `TBD` schedule entry other than `currentScheduleEntry`; `null` if there is none. */
+    nextScheduleEntry: ScheduleEntry | null;
+}
+/** Base offline stream payload used by schedule-linked streams. */
+export interface WsStreamOfflineDataBase {
     isLive: false;
+}
+/**
+ * Event data for `streamOffline` of the main channel.
+ * For schedule-linked streams, use {@link WsStreamOfflineDataBase}.
+ */
+export interface WsStreamOfflineData extends TwitchOfflineStreamData {
+    /** First upcoming `normal` or `TBD` schedule entry; `null` if there is none. */
+    nextScheduleEntry: ScheduleEntry | null;
 }
 /** Twitch channel a schedule entry takes place on. */
 export interface ScheduleLinkedChannel {
@@ -476,7 +494,7 @@ export interface WsScheduleLinkedStreamOnlineData {
     channel: ScheduleLinkedChannel;
     linkType: ScheduleLinkType;
     scheduleEntry: ScheduleEntry;
-    stream: WsStreamOnlineData | WsStreamOfflineData;
+    stream: WsStreamOnlineDataBase | WsStreamOfflineDataBase;
 }
 /** Event data for scheduleLinkedStreamUpdate event. */
 export interface WsScheduleLinkedStreamUpdateData {
@@ -491,7 +509,7 @@ export interface WsScheduleLinkedStreamOfflineData {
     channel: ScheduleLinkedChannel;
     linkType: ScheduleLinkType;
     scheduleEntry: ScheduleEntry;
-    stream: WsStreamOfflineData;
+    stream: WsStreamOfflineDataBase;
 }
 /** Entry of `GET /twitch/scheduleLinkedStreams`. */
 export interface ScheduleLinkedStreamInfo {
@@ -499,7 +517,7 @@ export interface ScheduleLinkedStreamInfo {
     channel: ScheduleLinkedChannel;
     linkType: ScheduleLinkType;
     scheduleEntry: ScheduleEntry;
-    stream: WsStreamOnlineData | WsStreamOfflineData;
+    stream: WsStreamOnlineDataBase | WsStreamOfflineDataBase;
 }
 /** Event data for raid events. */
 export interface WsStreamRaidData {
@@ -654,10 +672,18 @@ export interface WsEventDataMap {
     streamOffline: WsStreamOfflineData & {
         channel: TwitchChannel | null;
     };
+    /** `currentScheduleEntry` is only present while live. */
     streamUpdate: StreamMetadata & {
         channel: TwitchChannel | null;
-    };
-    secretneuroaccountOnline: WsStreamOnlineData & {
+        nextScheduleEntry: ScheduleEntry | null;
+    } & ({
+        isLive: true;
+        currentScheduleEntry: ScheduleEntry | null;
+    } | {
+        isLive: false;
+        currentScheduleEntry?: undefined;
+    });
+    secretneuroaccountOnline: WsStreamOnlineDataBase & {
         channel: TwitchChannel | null;
     };
     scheduleLinkedStreamOnline: WsScheduleLinkedStreamOnlineData;
@@ -725,6 +751,8 @@ export interface TwitchStreamData {
     viewerCount?: number;
     startedAt?: number;
     thumbnailUrl?: string;
+    currentScheduleEntry?: ScheduleEntry | null;
+    nextScheduleEntry?: ScheduleEntry | null;
 }
 /** Current stream state. `isLive` narrows all live-only fields to required values. */
 export interface TwitchOfflineStreamData {
@@ -735,7 +763,7 @@ export interface TwitchOfflineStreamData {
     tags: string[] | null;
     isMature: boolean | null;
 }
-export type TwitchStreamState = TwitchStreamData & (WsStreamOnlineData | TwitchOfflineStreamData) & {
+export type TwitchStreamState = TwitchStreamData & (WsStreamOnlineData | WsStreamOfflineData) & {
     channel: TwitchChannel | null;
 };
 export interface TwitchVod {
