@@ -176,6 +176,13 @@ TwitchArchivedVod = Union[TwitchArchivedVodAvailable, TwitchArchivedVodUnavailab
 so check ``vod["isAvailable"]`` before linking to it; ``unavailableSince`` only exists if it is ``False``."""
 
 
+class TwitchArchivedGame(StreamGame):
+    """Category of an archived stream; it lasts until the next one starts or the stream ends."""
+
+    startedAt: int
+    """When the stream switched to this category (Unix timestamp in ms)."""
+
+
 class TwitchArchivedStream(TypedDict):
     """Stream of the main channel from ``GET /twitch/streams``."""
 
@@ -185,8 +192,8 @@ class TwitchArchivedStream(TypedDict):
     """``None`` while the stream is live, or if the end is unknown."""
     title: str
     """Last title of the stream."""
-    game: Optional[StreamGame]
-    """Last category, ``None`` if unknown (e.g. for streams that were added from their VOD)."""
+    games: List[TwitchArchivedGame]
+    """Categories of the stream, oldest first; the last one is the current/final category. Can be empty if unknown."""
     vod: Optional[TwitchArchivedVod]
     """``None`` if no VOD is known (yet)."""
 

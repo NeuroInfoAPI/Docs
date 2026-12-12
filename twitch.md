@@ -254,10 +254,20 @@ To get the next page, pass the `startedAt` of the last stream as `before`. A pag
 | `startedAt` | `number`         | Start of the stream (Unix timestamp in ms)                                                             |
 | `endedAt`   | `number \| null` | End of the stream (Unix timestamp in ms); `null` while the stream is live, or if the end is unknown    |
 | `title`     | `string`         | Last title of the stream                                                                               |
-| `game`      | `object \| null` | Last category (`id`, `name`); `null` if unknown, e.g. for streams that were added from their VOD       |
+| `games`     | `object[]`       | Categories of the stream, oldest first (see [Game Properties](#game-properties)); the last one is the current/final category. Can be empty if unknown |
 | `vod`       | `object \| null` | Last known VOD data (see [VOD Properties](#vod-properties)); `null` if no VOD is known (yet)           |
 
 Streams that were added from their VOD use the VOD's creation time as `startedAt` and its duration for `endedAt`, so they can be a few seconds off.
+
+##### Game Properties
+
+| Field       | Type     | Description                                                                                  |
+| ----------- | -------- | -------------------------------------------------------------------------------------------- |
+| `id`        | `string` | Twitch category ID                                                                           |
+| `name`      | `string` | Category name                                                                                |
+| `startedAt` | `number` | When the stream switched to this category (Unix timestamp in ms); it lasts until the next one starts or the stream ends |
+
+While the stream is live, category changes are added as they happen. After the stream, `games` is replaced once with the chapters of the VOD (the ones you can jump to on Twitch), as long as they match the categories seen live. They have exact times and also cover parts the API missed, e.g. because of a restart. Streams that were added from their VOD get their categories this way too.
 
 ##### VOD Properties
 
@@ -289,7 +299,10 @@ Authorization: Bearer YOUR_API_TOKEN
       "startedAt": 1796670007000,
       "endedAt": 1796678560000,
       "title": "local tutel forgets to title his dev stream <--",
-      "game": { "id": "1469308723", "name": "Software and Game Development" },
+      "games": [
+        { "id": "509658", "name": "Just Chatting", "startedAt": 1796670007000 },
+        { "id": "1469308723", "name": "Software and Game Development", "startedAt": 1796671207000 }
+      ],
       "vod": {
         "id": "2952188930",
         "streamId": "318593799396",
@@ -311,7 +324,7 @@ Authorization: Bearer YOUR_API_TOKEN
       "startedAt": 1753812006000,
       "endedAt": 1753820486000,
       "title": "My First Livestream - Neuro-sama",
-      "game": null,
+      "games": [],
       "vod": {
         "id": "2525705075",
         "streamId": "323888365817",

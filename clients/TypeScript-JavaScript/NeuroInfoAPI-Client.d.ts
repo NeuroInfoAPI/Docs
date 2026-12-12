@@ -816,10 +816,15 @@ export interface TwitchArchivedStream {
     endedAt: number | null;
     /** Last title of the stream. */
     title: string;
-    /** Last category of the stream; `null` if unknown, e.g. for streams that were added from their VOD. */
-    game: StreamGame | null;
+    /** Categories of the stream, oldest first; the last one is the current/final category. Can be empty if unknown. */
+    games: TwitchArchivedGame[];
     /** `null` if no VOD is known (yet). */
     vod: TwitchArchivedVod | null;
+}
+/** Category of an archived stream; it lasts until the next one starts or the stream ends. */
+export interface TwitchArchivedGame extends StreamGame {
+    /** When the stream switched to this category (Unix timestamp). */
+    startedAt: number;
 }
 export interface StreamArchiveOptions {
     /** Number of streams, 1-100. Default: `25`. */
