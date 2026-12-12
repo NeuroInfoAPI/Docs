@@ -10,6 +10,7 @@ It's definitely time to write a changelog for "important" changes to the docs. <
 - Added the stream archive `GET /twitch/streams` (auth required). It keeps every stream of the main channel (`streamId`, `startedAt`, `endedAt`, `title`, `game`) with its last known VOD data, also after Twitch deleted the VOD. `vod.isAvailable` tells whether the VOD is still on Twitch; `vod.unavailableSince` is only included if it is not. Paging with `limit` and `before`, a single stream with `streamId` or `vodId` (VOD ID, takes precedence) ([twitch.md](twitch.md#stream-archive-1)).
 - Added the `VD3` error for an unknown stream id ([errors.md](errors.md)).
 - Added `getStreamArchive(options?)`, `getArchivedStream(by, id)` (`by` is `"streamId"` or `"vodId"`) and the `TwitchArchivedStream`, `TwitchArchivedVod` (narrowed by `isAvailable`) and `StreamArchiveOptions` types to the TS/JS client, and `get_stream_archive(limit=, before=)`, `get_archived_stream(by, id)` with the `TwitchArchivedStream` and `TwitchArchivedVod` types to the Python client.
+- Added the Python client to the docs ([client README](clients/Python/README.md)).
 
 ### Changed
 

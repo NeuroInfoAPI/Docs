@@ -8,3 +8,5 @@ In this directory you can find ready-to-use client libraries for the NeuroInfoAP
 
 - [TypeScript/JavaScript Client](./TypeScript-JavaScript/README.md)
   - Available as as npm packages for [bun](https://www.npmjs.com/package/@neuroinfoapi-client/bun), [node](https://www.npmjs.com/package/@neuroinfoapi-client/node) & [browsers](https://www.npmjs.com/package/@neuroinfoapi-client/native) 
+- [Python Client](./Python/README.md)
+  - Available as [PyPI package](https://pypi.org/project/neuroinfoapi-client/)
