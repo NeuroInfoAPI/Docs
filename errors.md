@@ -58,10 +58,11 @@ This applies to route handlers, query validation (`AP4`), authentication (`AU*`)
 
 ### VOD Errors (VD)
 
-| Code  | Error        | Description                           |
-| ----- | ------------ | ------------------------------------- |
-| `VD1` | `Vod_NoVod`  | No vod found with the given stream id |
-| `VD2` | `Vod_NoVods` | No vods found in the database         |
+| Code  | Error             | Description                                                |
+| ----- | ----------------- | ---------------------------------------------------------- |
+| `VD1` | `Vod_NoVod`       | No vod found with the given stream id                      |
+| `VD2` | `Vod_NoVods`      | No vods found in the database                              |
+| `VD3` | `Stream_NoStream` | No archived stream found with the given stream or VOD id   |
 
 ### Authentication Errors (AU)
 

@@ -13,8 +13,10 @@
 
 ## Twitch API
 
-- **`GET /api/v2/twitch/vods`** - Get all VODs
-- **`GET /api/v2/twitch/vod`** - Get specific VOD
+- **`GET /api/v2/twitch/streams`** - Get archived streams with their VOD data
+  - Parameters: `streamId` or `vodId`, `limit`, `before` (all optional)
+- **`GET /api/v2/twitch/vods`** - Get all VODs (deprecated)
+- **`GET /api/v2/twitch/vod`** - Get specific VOD (deprecated)
   - Parameters: `id` (required, Twitch stream ID)
 
 ## Subathon API

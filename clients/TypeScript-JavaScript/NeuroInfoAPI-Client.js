@@ -191,13 +191,26 @@ export class NeuroInfoApiClient {
          */
         this.getScheduleLinkedStreams = () => this.request("/twitch/scheduleLinkedStreams");
         /**
-         * Fetches all VODs (Video on Demand).
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#all-vods-1
+         * Fetches archived streams of the main channel, newest first. Each stream keeps its VOD data after Twitch deleted the VOD.
+         * Pass the `startedAt` of the last stream as `before` to get the next page.
+         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+         */
+        this.getStreamArchive = (options) => this.request("/twitch/streams", { limit: options?.limit, before: options?.before });
+        /**
+         * Fetches an archived stream by its stream ID or the ID of its VOD (e.g. from `twitch.tv/videos/<vodId>`).
+         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+         */
+        this.getArchivedStream = (by, id) => this.request("/twitch/streams", by === "vodId" ? { vodId: id } : { streamId: id });
+        /**
+         * Fetches all VODs (Video on Demand) that are still on Twitch.
+         * @deprecated Use `getStreamArchive()` instead. `vod.isAvailable` tells whether the VOD is still on Twitch.
+         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#all-vods-deprecated-1
          */
         this.getAllVods = () => this.request("/twitch/vods");
         /**
-         * Fetches a specific VOD by stream ID.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#specific-vod-1
+         * Fetches a specific VOD by stream ID, as long as it is still on Twitch.
+         * @deprecated Use `getArchivedStream("streamId", id)` instead.
+         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#specific-vod-deprecated-1
          */
         this.getVod = (id) => this.request("/twitch/vod", { id });
         /**

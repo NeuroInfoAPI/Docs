@@ -74,19 +74,28 @@ _Full docs of endpoint: [twitch.md](twitch.md)_
 - **Parameters**: None
 - **Public**: Yes
 
-### All VODs
+### Stream Archive
+
+`GET /twitch/streams`
+
+- **Purpose**: All streams, newest first, with their VOD data (`vod.isAvailable` tells whether the VOD is still on Twitch)
+- **Parameters**: `streamId` (optional, Twitch stream ID) or `vodId` (optional, Twitch VOD ID, takes precedence), `limit` (optional, 1-100, default 25), `before` (optional, Unix timestamp in ms)
+- **Public**: No (Auth required)
+- **Example**: `/twitch/streams?limit=10&before=1796670007000`
+
+### All VODs (deprecated)
 
 `GET /twitch/vods`
 
-- **Purpose**: All VODs
+- **Purpose**: All VODs that are still on Twitch; use `/twitch/streams` instead
 - **Parameters**: None
 - **Public**: No (Auth required)
 
-### Specific VOD
+### Specific VOD (deprecated)
 
 `GET /twitch/vod`
 
-- **Purpose**: Specific VOD by stream ID
+- **Purpose**: Specific VOD by stream ID, as long as it is still on Twitch; use `/twitch/streams?streamId=` instead
 - **Parameters**: `id` (required, Twitch stream ID)
 - **Public**: No (Auth required)
 - **Example**: `/twitch/vod?id=324052648700`

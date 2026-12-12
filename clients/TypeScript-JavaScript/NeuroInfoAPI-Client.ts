@@ -292,14 +292,31 @@ export class NeuroInfoApiClient {
   public getScheduleLinkedStreams = () => this.request<ScheduleLinkedStreamInfo[]>("/twitch/scheduleLinkedStreams");
 
   /**
-   * Fetches all VODs (Video on Demand).
-   * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#all-vods-1
+   * Fetches archived streams of the main channel, newest first. Each stream keeps its VOD data after Twitch deleted the VOD.
+   * Pass the `startedAt` of the last stream as `before` to get the next page.
+   * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+   */
+  public getStreamArchive = (options?: StreamArchiveOptions) =>
+    this.request<TwitchArchivedStream[]>("/twitch/streams", { limit: options?.limit, before: options?.before });
+
+  /**
+   * Fetches an archived stream by its stream ID or the ID of its VOD (e.g. from `twitch.tv/videos/<vodId>`).
+   * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+   */
+  public getArchivedStream = (by: "streamId" | "vodId", id: string) =>
+    this.request<TwitchArchivedStream>("/twitch/streams", by === "vodId" ? { vodId: id } : { streamId: id });
+
+  /**
+   * Fetches all VODs (Video on Demand) that are still on Twitch.
+   * @deprecated Use `getStreamArchive()` instead. `vod.isAvailable` tells whether the VOD is still on Twitch.
+   * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#all-vods-deprecated-1
    */
   public getAllVods = () => this.request<TwitchVod[]>("/twitch/vods");
 
   /**
-   * Fetches a specific VOD by stream ID.
-   * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#specific-vod-1
+   * Fetches a specific VOD by stream ID, as long as it is still on Twitch.
+   * @deprecated Use `getArchivedStream("streamId", id)` instead.
+   * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#specific-vod-deprecated-1
    */
   public getVod = (id: string) => this.request<TwitchVod>("/twitch/vod", { id });
 
@@ -1848,6 +1865,45 @@ export interface TwitchVod {
   createdAt: number; // Unix timestamp
   publishedAt: number; // Unix timestamp
   thumbnailUrl: string;
+}
+
+/**
+ * Last known VOD data from Twitch. It stays after Twitch deleted the VOD, so check `isAvailable` before linking to it.
+ * `isAvailable: false` narrows to the VOD with `unavailableSince`.
+ */
+export type TwitchArchivedVod = TwitchVod & (TwitchArchivedVodAvailable | TwitchArchivedVodUnavailable);
+
+export interface TwitchArchivedVodAvailable {
+  /** The VOD is still on Twitch. */
+  isAvailable: true;
+}
+
+export interface TwitchArchivedVodUnavailable {
+  /** The VOD is no longer on Twitch; `url` and `thumbnailUrl` don't work anymore. */
+  isAvailable: false;
+  /** When the VOD was first missing on Twitch (Unix timestamp). */
+  unavailableSince: number;
+}
+
+/** Stream of the main channel from `GET /twitch/streams`. */
+export interface TwitchArchivedStream {
+  streamId: string;
+  startedAt: number; // Unix timestamp
+  /** `null` while the stream is live, or if the end is unknown. */
+  endedAt: number | null; // Unix timestamp
+  /** Last title of the stream. */
+  title: string;
+  /** Last category of the stream; `null` if unknown, e.g. for streams that were added from their VOD. */
+  game: StreamGame | null;
+  /** `null` if no VOD is known (yet). */
+  vod: TwitchArchivedVod | null;
+}
+
+export interface StreamArchiveOptions {
+  /** Number of streams, 1-100. Default: `25`. */
+  limit?: number;
+  /** Only streams that started before this Unix timestamp (exclusive). */
+  before?: number;
 }
 
 export type ScheduleStatus = "auto_twitch" | "auto_discord" | "confirmed";

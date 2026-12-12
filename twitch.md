@@ -6,7 +6,7 @@
 
 > [!NOTE]
 > Video on Demand (VOD) and stream informations are fetched straight from the Twitch API but is stored in a cache. <br>
-> The stream info updates every 10 seconds and the VOD list in the database on every stream end (with delay of 1 minute).
+> The stream info updates every 10 seconds. Every stream is kept in the stream archive; its VOD data is updated about 1 minute after every stream end and every 6 hours.
 
 ### Current Stream Status
 
@@ -16,17 +16,21 @@
 
 `GET https://neuroinfoapi.dev/api/v2/twitch/scheduleLinkedStreams`
 
-### All VODs
+### Stream Archive
+
+`GET https://neuroinfoapi.dev/api/v2/twitch/streams`
+
+### All VODs (deprecated)
 
 `GET https://neuroinfoapi.dev/api/v2/twitch/vods`
 
-### Specific VOD
+### Specific VOD (deprecated)
 
 `GET https://neuroinfoapi.dev/api/v2/twitch/vod`
 
 ## Description
 
-Access Twitch stream data and VOD information. Stream data is publicly available, while VOD endpoints require authentication.
+Access Twitch stream data, the stream archive and VOD information. Stream data is publicly available, while the stream archive and the VOD endpoints require authentication.
 
 ## Endpoints Details
 
@@ -217,7 +221,124 @@ GET https://neuroinfoapi.dev/api/v2/twitch/scheduleLinkedStreams
 }
 ```
 
-### All VODs
+### Stream Archive
+
+#### Endpoint
+
+`GET https://neuroinfoapi.dev/api/v2/twitch/streams`
+
+#### Description
+
+Get the streams of the main channel, newest first. Every stream is recorded when it starts and stays in the archive, including its VOD data after Twitch deleted the VOD. Streams that ran while the API was offline are added from their VOD.
+
+#### Authentication
+
+**Required** - Valid API token must be provided in Authorization header.
+
+#### Parameters
+
+| Parameter  | Type   | Required | Description                                                                                                  |
+| ---------- | ------ | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `streamId` | string | No       | Twitch stream ID; returns only this stream (as an object). `limit` and `before` are ignored                  |
+| `vodId`    | string | No       | Twitch VOD ID (e.g. from `twitch.tv/videos/<vodId>`); like `streamId`, but finds the stream by its VOD. Takes precedence over `streamId` |
+| `limit`    | number | No       | Number of streams, 1-100 (default `25`)                                                                      |
+| `before`   | number | No       | Only streams with `startedAt` before this Unix timestamp in ms (exclusive)                                   |
+
+To get the next page, pass the `startedAt` of the last stream as `before`. A page with fewer than `limit` streams is the last one.
+
+#### Stream Properties
+
+| Field       | Type             | Description                                                                                            |
+| ----------- | ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `streamId`  | `string`         | Twitch stream ID                                                                                       |
+| `startedAt` | `number`         | Start of the stream (Unix timestamp in ms)                                                             |
+| `endedAt`   | `number \| null` | End of the stream (Unix timestamp in ms); `null` while the stream is live, or if the end is unknown    |
+| `title`     | `string`         | Last title of the stream                                                                               |
+| `game`      | `object \| null` | Last category (`id`, `name`); `null` if unknown, e.g. for streams that were added from their VOD       |
+| `vod`       | `object \| null` | Last known VOD data (see [VOD Properties](#vod-properties)); `null` if no VOD is known (yet)           |
+
+Streams that were added from their VOD use the VOD's creation time as `startedAt` and its duration for `endedAt`, so they can be a few seconds off.
+
+##### VOD Properties
+
+`vod` has the same fields as the objects of [All VODs](#all-vods-deprecated-1), plus:
+
+| Field              | Type      | Description                                                                                                 |
+| ------------------ | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `isAvailable`      | `boolean` | Whether the VOD is still on Twitch. If `false`, `url` and `thumbnailUrl` no longer work                     |
+| `unavailableSince` | `number`  | When the VOD was first missing on Twitch (Unix timestamp in ms); only included if `isAvailable` is `false`  |
+
+All other VOD fields (e.g. `viewCount`, `duration`) are the last state seen on Twitch.
+
+#### Request Example
+
+```http
+GET https://neuroinfoapi.dev/api/v2/twitch/streams?limit=2
+Authorization: Bearer YOUR_API_TOKEN
+```
+
+#### Response Format
+
+##### Success Response (200)
+
+```json
+{
+  "data": [
+    {
+      "streamId": "318593799396",
+      "startedAt": 1796670007000,
+      "endedAt": 1796678560000,
+      "title": "local tutel forgets to title his dev stream <--",
+      "game": { "id": "1469308723", "name": "Software and Game Development" },
+      "vod": {
+        "id": "2952188930",
+        "streamId": "318593799396",
+        "title": "local tutel forgets to title his dev stream <--",
+        "url": "https://www.twitch.tv/videos/2952188930",
+        "viewable": "public",
+        "type": "archive",
+        "language": "en",
+        "duration": "2h22m33s",
+        "viewCount": 110404,
+        "createdAt": 1796670012000,
+        "publishedAt": 1796670012000,
+        "thumbnailUrl": "https://static-cdn.jtvnw.net/cf_vods/d3stzm2eumvgb4/61b93b2cc92537a5353a_vedal987_318593799396_1796670007//thumb/thumb0-%{width}x%{height}.jpg",
+        "isAvailable": true
+      }
+    },
+    {
+      "streamId": "323888365817",
+      "startedAt": 1753812006000,
+      "endedAt": 1753820486000,
+      "title": "My First Livestream - Neuro-sama",
+      "game": null,
+      "vod": {
+        "id": "2525705075",
+        "streamId": "323888365817",
+        "title": "My First Livestream - Neuro-sama",
+        "url": "https://www.twitch.tv/videos/2525705075",
+        "viewable": "public",
+        "type": "archive",
+        "language": "en",
+        "duration": "2h21m20s",
+        "viewCount": 80346,
+        "createdAt": 1753812006000,
+        "publishedAt": 1753812006000,
+        "thumbnailUrl": "https://static-cdn.jtvnw.net/cf_vods/d3fi1amfgojobc/392eb4c5d5a13379e26f_vedal987_323888365817_1753812000//thumb/thumb0-%{width}x%{height}.jpg",
+        "isAvailable": false,
+        "unavailableSince": 1759000000000
+      }
+    }
+  ]
+}
+```
+
+With `streamId` or `vodId`, `data` is a single stream object. An empty page returns `"data": []`.
+
+### All VODs (deprecated)
+
+> [!WARNING]
+> Deprecated, use the [Stream Archive](#stream-archive-1) instead. This endpoint stays unchanged until API v3. Responses contain the `Deprecation: true` header.
 
 #### Endpoint
 
@@ -225,7 +346,7 @@ GET https://neuroinfoapi.dev/api/v2/twitch/scheduleLinkedStreams
 
 #### Description
 
-Get all cached VODs from the database.
+Get all VODs that are still on Twitch, newest first. Only stream VODs (`type` `archive`) are included.
 
 #### Authentication
 
@@ -267,7 +388,10 @@ Authorization: Bearer YOUR_API_TOKEN
 }
 ```
 
-### Specific VOD
+### Specific VOD (deprecated)
+
+> [!WARNING]
+> Deprecated, use the [Stream Archive](#stream-archive-1) with `streamId` instead. This endpoint stays unchanged until API v3. Responses contain the `Deprecation: true` header.
 
 #### Endpoint
 
@@ -275,7 +399,7 @@ Authorization: Bearer YOUR_API_TOKEN
 
 #### Description
 
-Get a specific VOD by stream ID.
+Get a specific VOD by stream ID, as long as it is still on Twitch.
 
 #### Authentication
 
@@ -341,6 +465,19 @@ Authorization: Bearer YOUR_API_TOKEN
     "message": "No vod found with the given stream id.",
     "timestamp": 1717516800000,
     "path": "/api/v2/twitch/vod"
+  }
+}
+```
+
+### No Archived Stream Found (404)
+
+```json
+{
+  "error": {
+    "code": "VD3",
+    "message": "No archived stream found with the given stream or VOD id.",
+    "timestamp": 1717516800000,
+    "path": "/api/v2/twitch/streams"
   }
 }
 ```
