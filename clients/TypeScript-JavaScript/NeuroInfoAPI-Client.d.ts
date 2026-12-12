@@ -74,50 +74,50 @@ export declare class NeuroInfoApiClient {
     private request;
     /**
      * Fetches the current stream data.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#current-stream-status-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#current-stream-status-1
      */
     getCurrentStream: () => Promise<ApiResult<TwitchStreamState>>;
     /**
      * Fetches the channels that are watched right now because a schedule entry takes place on them.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#schedule-linked-streams-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#schedule-linked-streams-1
      */
     getScheduleLinkedStreams: () => Promise<ApiResult<ScheduleLinkedStreamInfo[]>>;
     /**
      * Fetches archived streams of the main channel, newest first. Each stream keeps its VOD data after Twitch deleted the VOD.
      * Pass the `startedAt` of the last stream as `before` to get the next page.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#stream-archive-1
      */
     getStreamArchive: (options?: StreamArchiveOptions) => Promise<ApiResult<TwitchArchivedStream[]>>;
     /**
      * Fetches an archived stream by its stream ID or the ID of its VOD (e.g. from `twitch.tv/videos/<vodId>`).
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#stream-archive-1
      */
     getArchivedStream: (by: "streamId" | "vodId", id: string) => Promise<ApiResult<TwitchArchivedStream>>;
     /**
      * Fetches all VODs (Video on Demand) that are still on Twitch.
      * @deprecated Use `getStreamArchive()` instead. `vod.isAvailable` tells whether the VOD is still on Twitch.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#all-vods-deprecated-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#all-vods-deprecated-1
      */
     getAllVods: () => Promise<ApiResult<TwitchVod[]>>;
     /**
      * Fetches a specific VOD by stream ID, as long as it is still on Twitch.
      * @deprecated Use `getArchivedStream("streamId", id)` instead.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#specific-vod-deprecated-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#specific-vod-deprecated-1
      */
     getVod: (id: string) => Promise<ApiResult<TwitchVod>>;
     /**
      * Fetches the schedule for a specific week and year.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#specific-weekly-schedule-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#specific-weekly-schedule-1
      */
     getSchedule: (week: number, year?: number) => Promise<ApiResult<ScheduleData>>;
     /**
      * Fetches the latest weekly schedule.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#latest-weekly-schedule-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#latest-weekly-schedule-1
      */
     getLatestSchedule: () => Promise<ApiResult<LatestScheduleData>>;
     /**
      * Fetches available schedule week numbers grouped by year.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#schedule-weeks-index-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#schedule-weeks-index-1
      */
     getScheduleWeeks: () => Promise<ApiResult<ScheduleWeeksResponse>>;
     /**
@@ -126,32 +126,32 @@ export declare class NeuroInfoApiClient {
     getDevstreamTimes: () => Promise<ApiResult<number[]>>;
     /**
      * Searches schedule entries by message text with optional filters and cursor pagination.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#search-weekly-schedules
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#search-weekly-schedules
      */
     getScheduleSearch: (query: string, options?: Omit<ScheduleSearchOptions, "query">) => Promise<ApiResult<ScheduleSearchResponse>>;
     /**
      * Fetches the current active subathons.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/subathon.md#current-subathon-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/subathon.md#current-subathon-1
      */
     getCurrentSubathons: () => Promise<ApiResult<SubathonData[]>>;
     /**
      * Fetches subathon data for a specific year.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/subathon.md#subathon-data-specific-year-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/subathon.md#subathon-data-specific-year-1
      */
     getSubathon: (year: number) => Promise<ApiResult<SubathonData>>;
     /**
      * Fetches the years for which subathon data is available.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/subathon.md#subathon-years-1
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/subathon.md#subathon-years-1
      */
     getSubathonYears: () => Promise<ApiResult<SubathonYearsResponse>>;
     /**
      * Fetches the Neuro-sama blog feed. Requires an API token.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/blog.md#endpoint
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/blog.md#endpoint
      */
     getBlogFeed: (raw?: boolean) => Promise<ApiResult<BlogFeedData>>;
     /**
      * Fetches the cached X feed for one of the supported accounts. Requires an API token.
-     * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/x-feed.md#endpoint
+     * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/x-feed.md#endpoint
      */
     getXFeed: (user: XFeedAccount) => Promise<ApiResult<XFeedEntry[]>>;
     /** Fetches the full shop catalog. Requires an API token. Prices optionally use the requested currency. */

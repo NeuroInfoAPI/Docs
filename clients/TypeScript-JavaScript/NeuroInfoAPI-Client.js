@@ -182,50 +182,50 @@ export class NeuroInfoApiClient {
         this.apiToken = null;
         /**
          * Fetches the current stream data.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#current-stream-status-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#current-stream-status-1
          */
         this.getCurrentStream = () => this.request("/twitch/stream");
         /**
          * Fetches the channels that are watched right now because a schedule entry takes place on them.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#schedule-linked-streams-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#schedule-linked-streams-1
          */
         this.getScheduleLinkedStreams = () => this.request("/twitch/scheduleLinkedStreams");
         /**
          * Fetches archived streams of the main channel, newest first. Each stream keeps its VOD data after Twitch deleted the VOD.
          * Pass the `startedAt` of the last stream as `before` to get the next page.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#stream-archive-1
          */
         this.getStreamArchive = (options) => this.request("/twitch/streams", { limit: options?.limit, before: options?.before });
         /**
          * Fetches an archived stream by its stream ID or the ID of its VOD (e.g. from `twitch.tv/videos/<vodId>`).
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#stream-archive-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#stream-archive-1
          */
         this.getArchivedStream = (by, id) => this.request("/twitch/streams", by === "vodId" ? { vodId: id } : { streamId: id });
         /**
          * Fetches all VODs (Video on Demand) that are still on Twitch.
          * @deprecated Use `getStreamArchive()` instead. `vod.isAvailable` tells whether the VOD is still on Twitch.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#all-vods-deprecated-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#all-vods-deprecated-1
          */
         this.getAllVods = () => this.request("/twitch/vods");
         /**
          * Fetches a specific VOD by stream ID, as long as it is still on Twitch.
          * @deprecated Use `getArchivedStream("streamId", id)` instead.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/twitch.md#specific-vod-deprecated-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/twitch.md#specific-vod-deprecated-1
          */
         this.getVod = (id) => this.request("/twitch/vod", { id });
         /**
          * Fetches the schedule for a specific week and year.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#specific-weekly-schedule-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#specific-weekly-schedule-1
          */
         this.getSchedule = (week, year) => this.request("/schedule", { week, ...(year !== undefined ? { year } : {}) });
         /**
          * Fetches the latest weekly schedule.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#latest-weekly-schedule-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#latest-weekly-schedule-1
          */
         this.getLatestSchedule = () => this.request("/schedule/latest");
         /**
          * Fetches available schedule week numbers grouped by year.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#schedule-weeks-index-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#schedule-weeks-index-1
          */
         this.getScheduleWeeks = () => this.request("/schedule/weeks");
         /**
@@ -234,7 +234,7 @@ export class NeuroInfoApiClient {
         this.getDevstreamTimes = () => this.request("/devstream/times");
         /**
          * Searches schedule entries by message text with optional filters and cursor pagination.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/schedule.md#search-weekly-schedules
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/schedule.md#search-weekly-schedules
          */
         this.getScheduleSearch = (query, options) => {
             const params = { query, limit: options?.limit, year: options?.year, sort: options?.sort, type: options?.type };
@@ -246,27 +246,27 @@ export class NeuroInfoApiClient {
         };
         /**
          * Fetches the current active subathons.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/subathon.md#current-subathon-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/subathon.md#current-subathon-1
          */
         this.getCurrentSubathons = () => this.request("/subathon");
         /**
          * Fetches subathon data for a specific year.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/subathon.md#subathon-data-specific-year-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/subathon.md#subathon-data-specific-year-1
          */
         this.getSubathon = (year) => this.request("/subathon", { year });
         /**
          * Fetches the years for which subathon data is available.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/subathon.md#subathon-years-1
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/subathon.md#subathon-years-1
          */
         this.getSubathonYears = () => this.request("/subathon/years");
         /**
          * Fetches the Neuro-sama blog feed. Requires an API token.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/blog.md#endpoint
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/blog.md#endpoint
          */
         this.getBlogFeed = (raw = false) => this.request("/blog", raw ? { raw: true } : undefined);
         /**
          * Fetches the cached X feed for one of the supported accounts. Requires an API token.
-         * @docs https://github.com/Appstun/NeuroInfoAPI-Docs/blob/master/x-feed.md#endpoint
+         * @docs https://github.com/NeuroInfoAPI/Docs/blob/master/x-feed.md#endpoint
          */
         this.getXFeed = (user) => this.request("/x-feed", { user });
         /** Fetches the full shop catalog. Requires an API token. Prices optionally use the requested currency. */
