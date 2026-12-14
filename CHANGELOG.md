@@ -3,6 +3,13 @@
 It's definitely time to write a changelog for "important" changes to the docs. <br>
 *<small>Date format: [DD.MM.YYYY]</small>*
 
+## [14.12.2026]
+
+### Added
+
+- Added `channel.profileImageUrl` to the `scheduleLinkedStreamOnline`, `scheduleLinkedStreamUpdate` and `scheduleLinkedStreamOffline` WebSocket events and to `GET /twitch/scheduleLinkedStreams` ([websocket.md](websocket.md#schedule-linked-stream-events), [twitch.md](twitch.md#schedule-linked-streams)).
+- Added `profileImageUrl` to `ScheduleLinkedChannel` in the TS/JS client and the Python client.
+
 ## [13.12.2026]
 
 ### Added

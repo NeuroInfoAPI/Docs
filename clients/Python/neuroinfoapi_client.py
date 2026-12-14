@@ -253,6 +253,7 @@ class ScheduleLinkedChannel(TypedDict):
     id: str
     name: str
     displayName: str
+    profileImageUrl: Optional[str]
 
 
 ScheduleLinkType = Literal["on", "collab"]

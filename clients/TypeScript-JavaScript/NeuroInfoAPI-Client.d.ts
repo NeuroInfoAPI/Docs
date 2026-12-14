@@ -485,6 +485,7 @@ export interface ScheduleLinkedChannel {
     id: string;
     name: string;
     displayName: string;
+    profileImageUrl: string | null;
 }
 /**
  * How a channel is linked in a schedule entry.

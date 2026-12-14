@@ -170,7 +170,7 @@ Each entry contains:
 | Field           | Description                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------ |
 | `status`        | `live` or `waiting`                                                                                          |
-| `channel`       | Identity of the linked channel                                                                               |
+| `channel`       | Identity of the linked channel (see [Channel Object](#channel-object))                                       |
 | `linkType`      | `on` or `collab`                                                                                             |
 | `scheduleEntry` | The schedule entry that links the channel                                                                    |
 | `stream`        | Live stream fields from [Current Stream Status](#current-stream-status), or `{ "isLive": false }` while waiting |
@@ -196,7 +196,7 @@ GET https://neuroinfoapi.dev/api/v2/twitch/scheduleLinkedStreams
   "data": [
     {
       "status": "live",
-      "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount" },
+      "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount", "profileImageUrl": "https://static-cdn.jtvnw.net/jtv_user_pictures/example-profile_image-300x300.png" },
       "linkType": "on",
       "scheduleEntry": {
         "day": 3,

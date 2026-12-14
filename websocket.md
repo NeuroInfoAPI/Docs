@@ -385,8 +385,9 @@ Sends the full current catalog when products change, including additions and rem
 > [!NOTE]
 > - **Main channel:** `channel` is `null` until the first successful user lookup. User information is refreshed every 5 minutes; if a refresh fails, the last known values are kept.
 > - **Secret account:** The identity comes from the online event itself and the avatar is fetched when the event arrives. If that fails, the event is still sent with `profileImageUrl: null`.
+> - **Schedule-linked channels:** The identity and avatar are looked up once when watching starts and stay the same for the whole session.
 
-Schedule-linked streams keep their channel identity in the outer `channel` field (see [below](#schedule-linked-stream-events)).
+Schedule-linked streams have the same `channel` fields in the outer `channel` field (see [below](#schedule-linked-stream-events)).
 
 ##### Raid Events
 
@@ -443,7 +444,7 @@ Use `streamStart`/`fetch` if you care about the actual stream start, or only `sc
     "eventType": "scheduleLinkedStreamOnline",
     "eventData": {
       "trigger": "streamStart",
-      "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount" },
+      "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount", "profileImageUrl": "https://static-cdn.jtvnw.net/jtv_user_pictures/example-profile_image-300x300.png" },
       "linkType": "on",
       "scheduleEntry": {
         "day": 3,
@@ -475,7 +476,7 @@ Use `streamStart`/`fetch` if you care about the actual stream start, or only `sc
 {
   "eventType": "scheduleLinkedStreamUpdate",
   "eventData": {
-    "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount" },
+    "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount", "profileImageUrl": "https://static-cdn.jtvnw.net/jtv_user_pictures/example-profile_image-300x300.png" },
     "linkType": "on",
     "scheduleEntry": { "day": 3, "time": 1793210400000, "message": "(on [secretneuroaccount](<https://twitch.tv/secretneuroaccount>)) Evil Stream", "type": "normal" },
     "stream": { "title": "Evil Stream (new title)", "game": { "id": "509658", "name": "Just Chatting" }, "language": "en", "isMature": false }
@@ -499,7 +500,7 @@ If a channel is still live when the watch window of its next entry opens (e.g. a
   "eventType": "scheduleLinkedStreamOffline",
   "eventData": {
     "reason": "streamEnd",
-    "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount" },
+    "channel": { "id": "1234567890", "name": "secretneuroaccount", "displayName": "secretneuroaccount", "profileImageUrl": "https://static-cdn.jtvnw.net/jtv_user_pictures/example-profile_image-300x300.png" },
     "linkType": "on",
     "scheduleEntry": { "day": 3, "time": 1793210400000, "message": "(on [secretneuroaccount](<https://twitch.tv/secretneuroaccount>)) Evil Stream", "type": "normal" },
     "stream": { "isLive": false }
